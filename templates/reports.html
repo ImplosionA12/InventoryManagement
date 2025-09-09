@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block page_title %}Reports{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Current Stock Report -->
+    <div class="col-12 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-warehouse me-2"></i>Current Stock Report
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if current_stock %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Product Name</th>
+                                <th>Category</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Total Value</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in current_stock %}
+                            <tr>
+                                <td>{{ product[0] }}</td>
+                                <td><strong>{{ product[1] }}</strong></td>
+                                <td>
+                                    <span class="badge bg-secondary">{{ product[2] }}</span>
+                                </td>
+                                <td>${{ "%.2f"|format(product[3]) }}</td>
+                                <td>
+                                    {% if product[4] < 5 %}
+                                        <span class="badge bg-warning">{{ product[4] }}</span>
+                                    {% elif product[4] == 0 %}
+                                        <span class="badge bg-danger">{{ product[4] }}</span>
+                                    {% else %}
+                                        <span class="badge bg-success">{{ product[4] }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>${{ "%.2f"|format(product[3] * product[4]) }}</td>
+                                <td>
+                                    {% if product[4] == 0 %}
+                                        <span class="text-danger">Out of Stock</span>
+                                    {% elif product[4] < 5 %}
+                                        <span class="text-warning">Low Stock</span>
+                                    {% else %}
+                                        <span class="text-success">In Stock</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="4">Total Inventory Value:</th>
+                                <th>{{ current_stock|sum(attribute='4') }}</th>
+                                <th>${{ "%.2f"|format(current_stock|sum(attribute='3') * current_stock|sum(attribute='4')) }}</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-warehouse fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No products in inventory</h5>
+                    <p class="text-muted">Add some products to see the stock report.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction History Report -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-history me-2"></i>Transaction History Report
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if transaction_history %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Product</th>
+                                <th>Type</th>
+                                <th>Quantity</th>
+                                <th>Date & Time</th>
+                                <th>User</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transaction_history %}
+                            <tr>
+                                <td>{{ transaction[0] }}</td>
+                                <td><strong>{{ transaction[1] }}</strong></td>
+                                <td>
+                                    {% if transaction[2] == 'IN' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-arrow-up me-1"></i>STOCK IN
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-arrow-down me-1"></i>STOCK OUT
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ transaction[3] }}</td>
+                                <td>{{ transaction[4] }}</td>
+                                <td>{{ transaction[5] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">No transactions found</h5>
+                    <p class="text-muted">Start by adding or removing stock to see transaction history.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Statistics -->
+{% if current_stock %}
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card border-primary">
+            <div class="card-body text-center">
+                <i class="fas fa-boxes fa-2x text-primary mb-2"></i>
+                <h5 class="card-title">Total Products</h5>
+                <h3 class="text-primary">{{ current_stock|length }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-success">
+            <div class="card-body text-center">
+                <i class="fas fa-warehouse fa-2x text-success mb-2"></i>
+                <h5 class="card-title">Total Stock</h5>
+                <h3 class="text-success">{{ current_stock|sum(attribute='4') }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-info">
+            <div class="card-body text-center">
+                <i class="fas fa-dollar-sign fa-2x text-info mb-2"></i>
+                <h5 class="card-title">Total Value</h5>
+                <h3 class="text-info">${{ "%.2f"|format(current_stock|sum(attribute='3') * current_stock|sum(attribute='4')) }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
